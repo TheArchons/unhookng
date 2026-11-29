@@ -5,7 +5,6 @@ const browserAPI = globalThis.browser || globalThis.chrome;
 let styleElement = null;
 
 function applyStyles(settings) {
-  console.log("activated")
   const path = window.location.pathname;
 
   const rules = [];

@@ -11,9 +11,10 @@
 
   "permissions": [
     "storage",
-    "webRequest",
-    "webRequestBlocking"
+    "declarativeNetRequestWithHostAccess"
   ],
+
+  "host_permissions": ["https://www.youtube.com/*"],
 
   "action": {
     "default_icon": "icons/unhook.png",
@@ -21,8 +22,16 @@
     "default_popup": "popup.html"
   },
 
+  "declarative_net_request" : {
+    "rule_resources" : [{
+      "id": "redirectToSubscriptions",
+      "enabled": false,
+      "path": "redirect_to_subscriptions_ruleset.json"
+    }]
+  },
+
   "background": {
-    "scripts": ["background.js"]
+    "service_worker": "sync_rulesets.js"
   },
 
   "content_scripts": [

@@ -1,0 +1,13 @@
+[{
+  "id" : 1,
+  "condition" : {
+    "regexFilter" : "^https://www\\.youtube\\.com/(feed/trending/?)?(\\?.*)?$",
+    "resourceTypes": ["main_frame"]
+  },
+  "action" : {
+    "type" : "redirect",
+    "redirect": {
+        "url": "https://www.youtube.com/feed/subscriptions"
+    }
+  }
+}]
