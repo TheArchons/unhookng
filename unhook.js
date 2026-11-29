@@ -7,12 +7,30 @@ let styleElement = null;
 function applyStyles(settings) {
   const path = window.location.pathname;
 
+  const rules = [];
+
   // Redirect homepage to subscriptions
   if (settings.redirectToSubscriptions) {
     if (path === '/' || path === '/feed/trending') {
       window.location.replace('https://www.youtube.com/feed/subscriptions');
       return;
     }
+
+    // Since YouTube seems to do client side routing,
+    // so the WebRequest in background.js is not enough
+    // because upon clicking a link to the homepage
+    // it tries to render it before a response is complete
+    let homeHrefs = document.querySelectorAll('a[href="/"]');
+    
+    for (let homeHref of homeHrefs) {
+      homeHref.addEventListener("click", () => {
+        document.body.innerHTML = '';
+        window.location.replace('https://www.youtube.com/feed/subscriptions');
+      });
+    }
+
+    // hide the Home button
+    rules.push('a[href="/"][title="Home"] { display: none !important; }');
   }
 
   if (!styleElement) {
@@ -20,8 +38,6 @@ function applyStyles(settings) {
     styleElement.id = 'unhook-styles';
     document.head.appendChild(styleElement);
   }
-
-  const rules = [];
   
   if (settings.hideHomeFeed && path === '/') rules.push('ytd-rich-grid-renderer { display: none !important; }');
   if (settings.hideVideoSidebar) rules.push('#secondary { display: none !important; }');
