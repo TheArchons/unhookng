@@ -3,15 +3,38 @@ const browserAPI = globalThis.browser || globalThis.chrome;
 
 // Single stylesheet for all hiding rules
 let styleElement = null;
+let addedRedirectToSubscriptionsEventListener = false;
 
 function applyStyles(settings) {
   const path = window.location.pathname;
+
+  const rules = [];
 
   // Redirect homepage to subscriptions
   if (settings.redirectToSubscriptions) {
     if (path === '/' || path === '/feed/trending') {
       window.location.replace('https://www.youtube.com/feed/subscriptions');
       return;
+    }
+
+    // Since YouTube seems to do client side routing,
+    // so the declarativeNetRequest is not enough
+    // because upon clicking a link to the homepage
+    // it tries to render it before a response is complete
+    // some elements seems to be added after the DOMContentLoaded (e.g. the "Home" button)
+    // so we listen to any clicks and check if it links to /
+    if (!addedRedirectToSubscriptionsEventListener) {
+      addedRedirectToSubscriptionsEventListener = true;
+      document.body.addEventListener('click', (event) => {
+        if (event.target.closest('a[href="/"]')) { // the target is often a child of the actual anchor, so we check if it has a parent that matches this
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // prevents redirecting the current page when opening the link in a new tab/window
+          window.location.replace('https://www.youtube.com/feed/subscriptions');
+          event.stopPropagation(); // so YouTube's own event listener won't fire
+          event.preventDefault(); // so we don't actually navigate
+        }
+      }, {
+        capture: true // to ensure this event listener fires before YouTube's
+      });
     }
   }
 
@@ -20,8 +43,6 @@ function applyStyles(settings) {
     styleElement.id = 'unhook-styles';
     document.head.appendChild(styleElement);
   }
-
-  const rules = [];
   
   if (settings.hideHomeFeed && path === '/') rules.push('ytd-rich-grid-renderer { display: none !important; }');
   if (settings.hideVideoSidebar) rules.push('#secondary { display: none !important; }');
@@ -59,7 +80,7 @@ function applyStyles(settings) {
     // the not is because sometimes youtube puts subscriptions in a section with all the other links, so we don't want to hide that but instead we want to rely on the second rule
     rules.push('ytd-guide-section-renderer:has(a#endpoint[title="Subscriptions"]):not(:has(a#endpoint[title="Home"])) { display: none !important; }');
     rules.push('a#endpoint[title="Subscriptions"] { display: none !important; }');
-    if (path == '/feed/subscriptions') {
+    if (path === '/feed/subscriptions') {
       rules.push('ytd-rich-grid-renderer { display: none !important; }');
     }
   }
