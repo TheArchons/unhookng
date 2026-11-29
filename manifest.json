@@ -14,7 +14,7 @@
     "declarativeNetRequestWithHostAccess"
   ],
 
-  "host_permissions": ["https://www.youtube.com/*"],
+  "host_permissions": ["*://www.youtube.com/*"],
 
   "action": {
     "default_icon": "icons/unhook.png",

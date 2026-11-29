@@ -25,10 +25,12 @@ function applyStyles(settings) {
     // so we listen to any clicks and check if it links to /
     if (!addedRedirectToSubscriptionsEventListener) {
       addedRedirectToSubscriptionsEventListener = true;
-      document.body.addEventListener('click', (event) => {  
+      document.body.addEventListener('click', (event) => {
         if (event.target.closest('a[href="/"]')) { // the target is often a child of the actual anchor, so we check if it has a parent that matches this
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // prevents redirecting the current page when opening the link in a new tab/window
           window.location.replace('https://www.youtube.com/feed/subscriptions');
           event.stopPropagation(); // so YouTube's own event listener won't fire
+          event.preventDefault(); // so we don't actually navigate
         }
       }, {
         capture: true // to ensure this event listener fires before YouTube's
