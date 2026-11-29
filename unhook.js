@@ -5,6 +5,7 @@ const browserAPI = globalThis.browser || globalThis.chrome;
 let styleElement = null;
 
 function applyStyles(settings) {
+  console.log("activated")
   const path = window.location.pathname;
 
   const rules = [];
@@ -24,11 +25,11 @@ function applyStyles(settings) {
     // so we listen to any clicks and check if it links to /
     document.body.addEventListener('click', (event) => {  
       if (event.target.closest('a[href="/"]')) { // the target is often a child of the actual anchor, so we check if it has a parent that matches this
-        document.body.innerHTML = ''; // clear the body so client side routing doesn't show the homepage
         window.location.replace('https://www.youtube.com/feed/subscriptions');
+        event.stopPropagation(); // so YouTube's own event listener won't fire
       }
     }, {
-      capture: true
+      capture: true // to ensure this event listener fires before YouTube's
     })
   }
 
