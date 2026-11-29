@@ -20,17 +20,16 @@ function applyStyles(settings) {
     // so the WebRequest in background.js is not enough
     // because upon clicking a link to the homepage
     // it tries to render it before a response is complete
-    let homeHrefs = document.querySelectorAll('a[href="/"]');
-    
-    for (let homeHref of homeHrefs) {
-      homeHref.addEventListener("click", () => {
-        document.body.innerHTML = '';
+    // some elements seems to be added after the DOMContentLoaded (e.g. the "Home" button)
+    // so we listen to any clicks and check if it links to /
+    document.body.addEventListener('click', (event) => {  
+      if (event.target.closest('a[href="/"]')) { // the target is often a child of the actual anchor, so we check if it has a parent that matches this
+        document.body.innerHTML = ''; // clear the body so client side routing doesn't show the homepage
         window.location.replace('https://www.youtube.com/feed/subscriptions');
-      });
-    }
-
-    // hide the Home button
-    rules.push('a[href="/"][title="Home"] { display: none !important; }');
+      }
+    }, {
+      capture: true
+    })
   }
 
   if (!styleElement) {
