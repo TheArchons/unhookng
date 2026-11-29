@@ -3,6 +3,7 @@ const browserAPI = globalThis.browser || globalThis.chrome;
 
 // Single stylesheet for all hiding rules
 let styleElement = null;
+let addedRedirectToSubscriptionsEventListener = false;
 
 function applyStyles(settings) {
   const path = window.location.pathname;
@@ -17,19 +18,22 @@ function applyStyles(settings) {
     }
 
     // Since YouTube seems to do client side routing,
-    // so the WebRequest in background.js is not enough
+    // so the declarativeNetRequest is not enough
     // because upon clicking a link to the homepage
     // it tries to render it before a response is complete
     // some elements seems to be added after the DOMContentLoaded (e.g. the "Home" button)
     // so we listen to any clicks and check if it links to /
-    document.body.addEventListener('click', (event) => {  
-      if (event.target.closest('a[href="/"]')) { // the target is often a child of the actual anchor, so we check if it has a parent that matches this
-        window.location.replace('https://www.youtube.com/feed/subscriptions');
-        event.stopPropagation(); // so YouTube's own event listener won't fire
-      }
-    }, {
-      capture: true // to ensure this event listener fires before YouTube's
-    })
+    if (!addedRedirectToSubscriptionsEventListener) {
+      addedRedirectToSubscriptionsEventListener = true;
+      document.body.addEventListener('click', (event) => {  
+        if (event.target.closest('a[href="/"]')) { // the target is often a child of the actual anchor, so we check if it has a parent that matches this
+          window.location.replace('https://www.youtube.com/feed/subscriptions');
+          event.stopPropagation(); // so YouTube's own event listener won't fire
+        }
+      }, {
+        capture: true // to ensure this event listener fires before YouTube's
+      });
+    }
   }
 
   if (!styleElement) {

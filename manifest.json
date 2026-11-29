@@ -31,7 +31,8 @@
   },
 
   "background": {
-    "service_worker": "sync_rulesets.js"
+    "service_worker": "sync_rulesets.js",
+    "scripts": ["sync_rulesets.js"]
   },
 
   "content_scripts": [
