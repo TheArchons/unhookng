@@ -5,6 +5,15 @@ const browserAPI = globalThis.browser || globalThis.chrome;
 let styleElement = null;
 let addedRedirectToSubscriptionsEventListener = false;
 
+function redirectToSubscriptionsClickHandler(event) {
+  if (!event.target.closest('a[href="/"]')) return; // the target is often a child of the actual anchor, so we check if it has a parent that matches this
+  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // prevents redirecting the current page when opening the link in a new tab/window
+
+  window.location.replace('https://www.youtube.com/feed/subscriptions');
+  event.stopImmediatePropagation(); // so YouTube's own event listener won't fire
+  event.preventDefault(); // so we don't actually navigate
+}
+
 function applyStyles(settings) {
   const path = window.location.pathname;
 
@@ -25,17 +34,11 @@ function applyStyles(settings) {
     // so we listen to any clicks and check if it links to /
     if (!addedRedirectToSubscriptionsEventListener) {
       addedRedirectToSubscriptionsEventListener = true;
-      document.body.addEventListener('click', (event) => {
-        if (event.target.closest('a[href="/"]')) { // the target is often a child of the actual anchor, so we check if it has a parent that matches this
-          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // prevents redirecting the current page when opening the link in a new tab/window
-          window.location.replace('https://www.youtube.com/feed/subscriptions');
-          event.stopPropagation(); // so YouTube's own event listener won't fire
-          event.preventDefault(); // so we don't actually navigate
-        }
-      }, {
-        capture: true // to ensure this event listener fires before YouTube's
-      });
+      document.body.addEventListener('click', redirectToSubscriptionsClickHandler, { capture: true }) // capture ensures this event fires before YouTube's
     }
+  } else if (addedRedirectToSubscriptionsEventListener) {
+    // redirectToSubscriptions was enabled, but now it's off, so we need to remove the event listener
+    document.body.removeEventListener('click', redirectToSubscriptionsClickHandler, { capture: true })
   }
 
   if (!styleElement) {
@@ -105,3 +108,4 @@ browserAPI.storage.onChanged.addListener(() => {
 document.body.addEventListener("yt-navigate-start", function(event) {
   main();
 });
+
