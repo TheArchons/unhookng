@@ -9,7 +9,7 @@ function redirectToSubscriptionsClickHandler(event) {
   if (!event.target.closest('a[href="/"]')) return; // the target is often a child of the actual anchor, so we check if it has a parent that matches this
   if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; // prevents redirecting the current page when opening the link in a new tab/window
 
-  window.location.replace('https://www.youtube.com/feed/subscriptions');
+  window.location.assign('https://www.youtube.com/feed/subscriptions');
   event.stopImmediatePropagation(); // so YouTube's own event listener won't fire
   event.preventDefault(); // so we don't actually navigate
 }
