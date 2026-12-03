@@ -34,11 +34,12 @@ function applyStyles(settings) {
     // so we listen to any clicks and check if it links to /
     if (!addedRedirectToSubscriptionsEventListener) {
       addedRedirectToSubscriptionsEventListener = true;
-      document.body.addEventListener('click', redirectToSubscriptionsClickHandler, { capture: true }) // capture ensures this event fires before YouTube's
+      document.body.addEventListener('click', redirectToSubscriptionsClickHandler, { capture: true }); // capture ensures this event fires before YouTube's
     }
   } else if (addedRedirectToSubscriptionsEventListener) {
     // redirectToSubscriptions was enabled, but now it's off, so we need to remove the event listener
-    document.body.removeEventListener('click', redirectToSubscriptionsClickHandler, { capture: true })
+    addedRedirectToSubscriptionsEventListener = false;
+    document.body.removeEventListener('click', redirectToSubscriptionsClickHandler, { capture: true });
   }
 
   if (!styleElement) {
