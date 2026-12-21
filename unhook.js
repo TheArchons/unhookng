@@ -79,6 +79,13 @@ function applyStyles(settings) {
     rules.push(`ytd-watch-flexy[theater] #secondary:not(:has(${occupant})) { display: none !important; }`);
     rules.push(`ytd-watch-flexy[theater] #primary:not(:has(~ #secondary ${occupant})) { max-width: none !important; }`);
   }
+
+  // on live streams in theater mode, YouTube reserves the chat's space beside the player and below it
+  if (settings.hideLiveChat) {
+    const liveTheater = 'ytd-watch-flexy[theater][fixed-panels][live-chat-present-and-expanded]';
+    rules.push(`${liveTheater} #full-bleed-container:has(> #panels-full-bleed-container:empty) ~ #columns { padding-right: 0 !important; max-width: none !important; }`);
+    rules.push(`${liveTheater} #panels-full-bleed-container:empty { display: none !important; }`);
+  }
   
   if (settings.hideEndScreenCards) rules.push('.ytp-fullscreen-grid, .ytp-ce-element { display: none !important; }');
   if (settings.hideShorts) rules.push(`
