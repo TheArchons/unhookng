@@ -73,17 +73,36 @@ function applyStyles(settings) {
   if (settings.hideTopHeader) rules.push('#masthead-container { display: none !important; }');
   if (settings.hideNotifications) rules.push('ytd-notification-topbar-button-renderer { display: none !important; }');
 
-  // same as hideExplore but instead we find only sections with YouTube Premium
-  if (settings.hideMoreFromYT) rules.push('ytd-guide-section-renderer:has(a[title="YouTube Premium"]) { display: none !important; }');
+  // the left sidebar is sometimes shown differently, so we need to select multiple elements.
 
-  // same as hideExplore but instead we only find sections with Subscriptions
   if (settings.hideSubscriptions) {
-    // The subscriptions tab is sometimes shown differently, including a collapsed mini entry.
-    rules.push(':is(ytd-guide-collapsible-section-entry-renderer, ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer):has(a[href="/feed/subscriptions"]) { display: none !important; }');
+    rules.push(`
+      :is(
+        ytd-guide-collapsible-section-entry-renderer,
+        ytd-guide-entry-renderer,
+        ytd-mini-guide-entry-renderer
+      ):has(
+        a[aria-label="Subscriptions"], a[title="Subscriptions"]
+      ) {
+        display: none !important;
+      }
+    `);
     if (path === '/feed/subscriptions') {
       rules.push('ytd-rich-grid-renderer { display: none !important; }');
     }
   }
+
+  if (settings.hideMoreFromYT) rules.push(`
+      :is(
+        ytd-guide-collapsible-section-entry-renderer,
+        ytd-guide-entry-renderer,
+        ytd-mini-guide-entry-renderer
+      ):has(
+        a[aria-label="More"], a[title="More"]
+      ) {
+        display: none !important;
+      }
+    `);
 
   styleElement.textContent = rules.join('\n');
 }
