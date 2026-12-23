@@ -47,18 +47,42 @@ function applyStyles(settings) {
     styleElement.id = 'unhook-styles';
     document.head.appendChild(styleElement);
   }
-  
+
   if (settings.hideHomeFeed && path === '/') rules.push('ytd-rich-grid-renderer { display: none !important; }');
   if (settings.hideVideoSidebar) rules.push('#secondary { display: none !important; }');
-  if (settings.hideRecommended) rules.push('#related { display: none !important; }');
-  if (settings.hideLiveChat) rules.push('#chat-container { display: none !important; }');
-  if (settings.hidePlaylist) rules.push('#playlist { display: none !important; }');
-  if (settings.hideFundraiser) rules.push('#donation-shelf { display: none !important; }');
-  
-  if (settings.hideEndScreenCards) rules.push('.ytp-fullscreen-grid, .ytp-ce-element { display: none !important; }');
-  if (settings.hideShorts) rules.push('a#endpoint[title="Shorts"], ytd-shorts, grid-shelf-view-model, ytd-rich-shelf-renderer { display: none !important; }')
+  if (settings.hideRecommended) rules.push('#related, .ytp-fullscreen-grid { display: none !important; }');
 
-  if (settings.hideComments) rules.push('.ytd-comments { display: none !important; }');
+  // I'm not sure if teaser-carousel is only for the live chat/live chat replay panel button beside the description
+  // so we do further checks
+  if (settings.hideLiveChat) rules.push(`
+    #teaser-carousel:has(
+      yt-video-metadata-carousel-view-model:is(
+        [aria-label="Live chat replay"],
+        [aria-label="Live chat"]
+      )
+    ),
+    #chat-container { display: none !important; }
+    `);
+  if (settings.hidePlaylist) rules.push('#playlist, .ytp-playlist-menu-button { display: none !important; }');
+  if (settings.hideFundraiser) rules.push('#donation-shelf { display: none !important; }');
+
+  if (settings.hideEndScreenCards) rules.push('.ytp-fullscreen-grid, .ytp-ce-element { display: none !important; }');
+  if (settings.hideShorts) rules.push(`
+    :is(
+      ytd-guide-collapsible-section-entry-renderer,
+      ytd-guide-entry-renderer,
+      ytd-mini-guide-entry-renderer
+    ):has(
+      a[aria-label="Shorts"], a[title="Shorts"]
+    ),
+    ytd-shorts,
+    grid-shelf-view-model,
+    ytd-rich-shelf-renderer {
+      display: none !important;
+    }
+  `)
+
+  if (settings.hideComments) rules.push('.ytd-comments, button[aria-label="Comments"] { display: none !important; }');
   if (settings.hideProfilePhotos) rules.push('#author-thumbnail { display: none !important; }');
 
   if (settings.hideMixes) rules.push('yt-lockup-view-model:has(a[href*="list=RDMM"]), ytd-playlist-renderer:has(a[href*="list=RDMM"]) { display: none !important; }');
@@ -73,21 +97,36 @@ function applyStyles(settings) {
   if (settings.hideTopHeader) rules.push('#masthead-container { display: none !important; }');
   if (settings.hideNotifications) rules.push('ytd-notification-topbar-button-renderer { display: none !important; }');
 
-  // there is no unique id for the explore section but "Music" is inside of this section so we can find only sections with music
-  if (settings.hideExplore) rules.push('ytd-guide-section-renderer:has(a[title="Music"]) { display: none !important; }');
+  // the left sidebar is sometimes shown differently, so we need to select multiple elements.
 
-  // same as hideExplore but instead we find only sections with YouTube Premium
-  if (settings.hideMoreFromYT) rules.push('ytd-guide-section-renderer:has(a[title="YouTube Premium"]) { display: none !important; }');
-
-  // same as hideExplore but instead we only find sections with Subscriptions
   if (settings.hideSubscriptions) {
-    // the not is because sometimes youtube puts subscriptions in a section with all the other links, so we don't want to hide that but instead we want to rely on the second rule
-    rules.push('ytd-guide-section-renderer:has(a#endpoint[title="Subscriptions"]):not(:has(a#endpoint[title="Home"])) { display: none !important; }');
-    rules.push('a#endpoint[title="Subscriptions"] { display: none !important; }');
+    rules.push(`
+      :is(
+        ytd-guide-collapsible-section-entry-renderer,
+        ytd-guide-entry-renderer,
+        ytd-mini-guide-entry-renderer
+      ):has(
+        a[aria-label="Subscriptions"], a[title="Subscriptions"]
+      ) {
+        display: none !important;
+      }
+    `);
     if (path === '/feed/subscriptions') {
       rules.push('ytd-rich-grid-renderer { display: none !important; }');
     }
   }
+
+  if (settings.hideMoreFromYT) rules.push(`
+      :is(
+        ytd-guide-collapsible-section-entry-renderer,
+        ytd-guide-entry-renderer,
+        ytd-mini-guide-entry-renderer
+      ):has(
+        a[aria-label="More"], a[title="More"]
+      ) {
+        display: none !important;
+      }
+    `);
 
   styleElement.textContent = rules.join('\n');
 }

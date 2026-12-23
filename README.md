@@ -34,8 +34,7 @@ The ZIP file is also available in the [Releases](https://github.com/TheArchons/u
 - Hide Description
 - Hide Top Header
 - Hide Notifications
-- Hide Explore
-- Hide More from YouTube
+- Hide More
 - Hide Subscriptions 
 
 ## Screenshots
