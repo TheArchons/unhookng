@@ -73,17 +73,13 @@ function applyStyles(settings) {
   if (settings.hideTopHeader) rules.push('#masthead-container { display: none !important; }');
   if (settings.hideNotifications) rules.push('ytd-notification-topbar-button-renderer { display: none !important; }');
 
-  // there is no unique id for the explore section but "Music" is inside of this section so we can find only sections with music
-  if (settings.hideExplore) rules.push('ytd-guide-section-renderer:has(a[title="Music"]) { display: none !important; }');
-
   // same as hideExplore but instead we find only sections with YouTube Premium
   if (settings.hideMoreFromYT) rules.push('ytd-guide-section-renderer:has(a[title="YouTube Premium"]) { display: none !important; }');
 
   // same as hideExplore but instead we only find sections with Subscriptions
   if (settings.hideSubscriptions) {
-    // the not is because sometimes youtube puts subscriptions in a section with all the other links, so we don't want to hide that but instead we want to rely on the second rule
-    rules.push('ytd-guide-section-renderer:has(a#endpoint[title="Subscriptions"]):not(:has(a#endpoint[title="Home"])) { display: none !important; }');
-    rules.push('a#endpoint[title="Subscriptions"] { display: none !important; }');
+    // The subscriptions tab is sometimes shown differently, including a collapsed mini entry.
+    rules.push(':is(ytd-guide-collapsible-section-entry-renderer, ytd-guide-entry-renderer, ytd-mini-guide-entry-renderer):has(a[href="/feed/subscriptions"]) { display: none !important; }');
     if (path === '/feed/subscriptions') {
       rules.push('ytd-rich-grid-renderer { display: none !important; }');
     }
