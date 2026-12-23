@@ -66,6 +66,20 @@ function applyStyles(settings) {
   if (settings.hidePlaylist) rules.push('#playlist, .ytp-playlist-menu-button { display: none !important; }');
   if (settings.hideFundraiser) rules.push('#donation-shelf { display: none !important; }');
 
+  // in theater mode, let the content below the player take the width of an empty sidebar
+  if (settings.hideVideoSidebar) {
+    rules.push('ytd-watch-flexy[theater] #primary { max-width: none !important; }');
+  } else if (settings.hideRecommended) {
+    const occupants = ['ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]'];
+    if (!settings.hidePlaylist) occupants.push('#playlist:not([hidden])');
+    if (!settings.hideLiveChat) occupants.push('ytd-live-chat-frame');
+    if (!settings.hideFundraiser) occupants.push('#donation-shelf > :not([hidden])');
+    // :has() starts at the sidebar so it does not scan the comments below the player
+    const occupant = `:is(${occupants.join(', ')})`;
+    rules.push(`ytd-watch-flexy[theater] #secondary:not(:has(${occupant})) { display: none !important; }`);
+    rules.push(`ytd-watch-flexy[theater] #primary:not(:has(~ #secondary ${occupant})) { max-width: none !important; }`);
+  }
+  
   if (settings.hideEndScreenCards) rules.push('.ytp-fullscreen-grid, .ytp-ce-element { display: none !important; }');
   if (settings.hideShorts) rules.push(`
     :is(
