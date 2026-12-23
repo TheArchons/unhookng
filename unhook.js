@@ -47,16 +47,29 @@ function applyStyles(settings) {
     styleElement.id = 'unhook-styles';
     document.head.appendChild(styleElement);
   }
-  
+
   if (settings.hideHomeFeed && path === '/') rules.push('ytd-rich-grid-renderer { display: none !important; }');
   if (settings.hideVideoSidebar) rules.push('#secondary { display: none !important; }');
-  if (settings.hideRecommended) rules.push('#related { display: none !important; }');
+  if (settings.hideRecommended) rules.push('#related, .ytp-fullscreen-grid { display: none !important; }');
   if (settings.hideLiveChat) rules.push('#chat-container { display: none !important; }');
   if (settings.hidePlaylist) rules.push('#playlist { display: none !important; }');
   if (settings.hideFundraiser) rules.push('#donation-shelf { display: none !important; }');
-  
+
   if (settings.hideEndScreenCards) rules.push('.ytp-fullscreen-grid, .ytp-ce-element { display: none !important; }');
-  if (settings.hideShorts) rules.push('a#endpoint[title="Shorts"], ytd-shorts, grid-shelf-view-model, ytd-rich-shelf-renderer { display: none !important; }')
+  if (settings.hideShorts) rules.push(`
+    :is(
+      ytd-guide-collapsible-section-entry-renderer,
+      ytd-guide-entry-renderer,
+      ytd-mini-guide-entry-renderer
+    ):has(
+      a[aria-label="Shorts"], a[title="Shorts"]
+    ),
+    ytd-shorts,
+    grid-shelf-view-model,
+    ytd-rich-shelf-renderer {
+      display: none !important;
+    }
+  `)
 
   if (settings.hideComments) rules.push('.ytd-comments { display: none !important; }');
   if (settings.hideProfilePhotos) rules.push('#author-thumbnail { display: none !important; }');
