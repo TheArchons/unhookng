@@ -71,7 +71,7 @@ function applyStyles(settings) {
     }
   `)
 
-  if (settings.hideComments) rules.push('.ytd-comments { display: none !important; }');
+  if (settings.hideComments) rules.push('.ytd-comments, button[aria-label="Comments"] { display: none !important; }');
   if (settings.hideProfilePhotos) rules.push('#author-thumbnail { display: none !important; }');
 
   if (settings.hideMixes) rules.push('yt-lockup-view-model:has(a[href*="list=RDMM"]), ytd-playlist-renderer:has(a[href*="list=RDMM"]) { display: none !important; }');
