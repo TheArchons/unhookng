@@ -49,49 +49,51 @@ function applyStyles(settings) {
   }
 
   if (settings.hideHomeFeed && path === '/') rules.push('ytd-rich-grid-renderer { display: none !important; }');
-  if (settings.hideVideoSidebar) rules.push('#secondary { display: none !important; }');
+
+  if (settings.hideVideoSidebar) {
+    rules.push('#secondary { display: none !important; }');
+    // If we are in theater mode the content below the video player (description, comments, etc)
+    // can expand to take up the size of the now removed sidebar
+    // We do this only in theater mode because in the default view the player doesn't expand to full width
+    rules.push('ytd-watch-flexy[theater] #primary { max-width: none !important; }');
+  }
+
   if (settings.hideRecommended) rules.push('#related, .ytp-fullscreen-grid { display: none !important; }');
 
-  // I'm not sure if teaser-carousel is only for the live chat/live chat replay panel button beside the description
-  // so we do further checks
-  // the chat-container is not necessarily in #secondary, but if the user has chosen to hide the video sidebar
-  // their intent is also to hide the live chat so we hide the live chat if the user has chosen to hide the video sidebar
-  if (settings.hideLiveChat || settings.hideVideoSidebar) rules.push(`
-    #teaser-carousel:has(
-      yt-video-metadata-carousel-view-model:is(
-        [aria-label="Live chat replay"],
-        [aria-label="Live chat"]
-      )
-    ),
-    #chat-container { display: none !important; }
+  // The live chat is not necessarily in #secondary, but if the user has chosen to hide the video sidebar
+  // their intent is also to hide the live chat
+  if (settings.hideLiveChat || settings.hideVideoSidebar) {
+    // I'm not sure if teaser-carousel is only for the live chat/live chat replay panel button beside the description
+    // so we do further checks
+    rules.push(`
+      #teaser-carousel:has(
+        yt-video-metadata-carousel-view-model:is(
+          [aria-label="Live chat replay"],
+          [aria-label="Live chat"]
+        )
+      ),
+      #chat-container { display: none !important; }
     `);
+
+    // we also want to hide the live chat panel on the right which shows up in theater mode
+    const inTheaterModeAndHasLiveChatSelector = 'ytd-watch-flexy[theater][fixed-panels][live-chat-present-and-expanded]';
+    rules.push(`${inTheaterModeAndHasLiveChatSelector} #full-bleed-container:has(> #panels-full-bleed-container:empty) ~ #columns { padding-right: 0 !important; max-width: none !important; }`);
+    rules.push(`${inTheaterModeAndHasLiveChatSelector} #panels-full-bleed-container:empty { display: none !important; }`);
+  }
+
   if (settings.hidePlaylist) rules.push('#playlist, .ytp-playlist-menu-button { display: none !important; }');
   if (settings.hideFundraiser) rules.push('#donation-shelf { display: none !important; }');
 
-  // In theater mode, let the content below the player take the space left from an empty sidebar
-  // We don't do this in the default view because the video (with the controls)
-  // may not expand to the full size because of the aspect ratio
-  if (settings.hideVideoSidebar) {
-    rules.push('ytd-watch-flexy[theater] #primary { max-width: none !important; }');
-  } else if (settings.hideRecommended) {
-    // Although the user has not explicity hid the sidebar, we check if there is nothing left in the sidebar.
-    // If so, we remove the sidebar anyway since the content can now expand to full width
+  // Although the user has not explicity hid the sidebar, we check if there is nothing left in the sidebar.
+  // If so, we remove the sidebar anyway since the content below the video player can now expand to full width
+  if (settings.hideRecommended) {
     const selectors = ['ytd-engagement-panel-section-list-renderer[visibility="ENGAGEMENT_PANEL_VISIBILITY_EXPANDED"]'];
     if (!settings.hidePlaylist) selectors.push('#playlist:not([hidden])');
     if (!settings.hideLiveChat) selectors.push('ytd-live-chat-frame');
     if (!settings.hideFundraiser) selectors.push('#donation-shelf > :not([hidden])');
     const selector = `:is(${selectors.join(', ')})`;
-    rules.push(`ytd-watch-flexy[theater] #secondary:not(:has(${selector})) { display: none !important; }`);
+    rules.push(`#secondary:not(:has(${selector})) { display: none !important; }`);
     rules.push(`ytd-watch-flexy[theater] #primary:not(:has(~ #secondary ${selector})) { max-width: none !important; }`);
-  }
-
-  // On live streams, we also want to hide the live chat panel on the right which shows up in theatre mode
-  // Although this live chat is technically not part of the sidebar, we hide it if the user has enabled hide video sidebar anyway
-  // because the user intended to hide the live chat as well
-  if (settings.hideLiveChat || settings.hideVideoSidebar) {
-    const inTheaterModeAndHasLiveChat = 'ytd-watch-flexy[theater][fixed-panels][live-chat-present-and-expanded]';
-    rules.push(`${inTheaterModeAndHasLiveChat} #full-bleed-container:has(> #panels-full-bleed-container:empty) ~ #columns { padding-right: 0 !important; max-width: none !important; }`);
-    rules.push(`${inTheaterModeAndHasLiveChat} #panels-full-bleed-container:empty { display: none !important; }`);
   }
 
   if (settings.hideEndScreenCards) rules.push('.ytp-fullscreen-grid, .ytp-ce-element { display: none !important; }');
