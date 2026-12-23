@@ -21,7 +21,6 @@ const toggles = [
   'hideDescription',
   'hideTopHeader',
   'hideNotifications',
-  'hideExplore',
   'hideMoreFromYT',
   'hideSubscriptions'
 ];

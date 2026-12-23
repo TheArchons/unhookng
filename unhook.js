@@ -51,8 +51,19 @@ function applyStyles(settings) {
   if (settings.hideHomeFeed && path === '/') rules.push('ytd-rich-grid-renderer { display: none !important; }');
   if (settings.hideVideoSidebar) rules.push('#secondary { display: none !important; }');
   if (settings.hideRecommended) rules.push('#related, .ytp-fullscreen-grid { display: none !important; }');
-  if (settings.hideLiveChat) rules.push('#chat-container { display: none !important; }');
-  if (settings.hidePlaylist) rules.push('#playlist { display: none !important; }');
+
+  // I'm not sure if teaser-carousel is only for the live chat/live chat replay panel button beside the description
+  // so we do further checks
+  if (settings.hideLiveChat) rules.push(`
+    #teaser-carousel:has(
+      yt-video-metadata-carousel-view-model:is(
+        [aria-label="Live chat replay"],
+        [aria-label="Live chat"]
+      )
+    ),
+    #chat-container { display: none !important; }
+    `);
+  if (settings.hidePlaylist) rules.push('#playlist, .ytp-playlist-menu-button { display: none !important; }');
   if (settings.hideFundraiser) rules.push('#donation-shelf { display: none !important; }');
 
   if (settings.hideEndScreenCards) rules.push('.ytp-fullscreen-grid, .ytp-ce-element { display: none !important; }');
