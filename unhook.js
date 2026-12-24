@@ -173,6 +173,12 @@ main();
 // Listen for storage changes and reapply all settings
 browserAPI.storage.onChanged.addListener(() => {
   main();
+
+  // A settings change may have changed how large the player should be, so we dispatch this event to update it
+  // We cannot resize the player here because to do we so need to run a YouTube method, which isn't allowed with
+  // isolated content scripts. Instead, main.js (which runs with world: "MAIN") listens to this event on /watch
+  // pages and calls the method there
+  document.dispatchEvent(new Event("unhook-resize-player"));
 });
 
 document.body.addEventListener("yt-navigate-start", function(event) {
