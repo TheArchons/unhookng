@@ -39,6 +39,11 @@
     {
       "matches": ["*://www.youtube.com/*"],
       "js": ["unhook.js"]
+    },
+    {
+      "matches": ["*://www.youtube.com/watch*"],
+      "js": ["main.js"],
+      "world": "MAIN"
     }
   ],
   "browser_specific_settings": {
