@@ -107,7 +107,9 @@ function applyStyles(settings) {
     ),
     ytd-shorts,
     grid-shelf-view-model,
-    ytd-rich-shelf-renderer {
+    ytd-rich-shelf-renderer,
+    yt-tab-shape[tab-title="Shorts"],
+    ytd-rich-grid-renderer[is-shorts-grid] {
       display: none !important;
     }
   `)
